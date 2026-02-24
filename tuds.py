@@ -150,7 +150,8 @@ def run_test_5():
 
 
 if __name__ == "__main__":
-
+    plot_all_results("results/base.csv", "results/tuds.csv")
+    exit()
     all_results = [test() for test in test_funcs]
     save_all_results(all_results, "results/tuds.csv")
     plot_all_results("results/base.csv", "results/tuds.csv")

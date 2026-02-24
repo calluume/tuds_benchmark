@@ -261,6 +261,13 @@ def plot_all_results(base_res, tuds_res, output_loc="results/"):
     plot_barchart(
         base_data,
         tuds_data,
+        ["runtime_s", "cpu_avg_percent", "peak_rss_mb", "complexity", "loc", "api_calls"],
+        "TUD-SUMO and Standard TraCI Benchmark Comparison",
+        f"{output_loc}benchmark_comparison.png"
+    )
+    plot_barchart(
+        base_data,
+        tuds_data,
         ["complexity", "loc", "api_calls"],
         "Standard TraCI and TUD-SUMO User Complexity",
         f"{output_loc}user_complexity.png",
@@ -289,11 +296,14 @@ def plot_all_results(base_res, tuds_res, output_loc="results/"):
     )
 
 
-def plot_barchart(base_data, tuds_data, data_keys, title, savefig, test_nos=None):
+def plot_barchart(base_data, tuds_data, data_keys, title, savefig=None, test_nos=None):
     n_tests = len(base_data["runtime_s"])
 
     plt.style.use("seaborn-v0_8-whitegrid")
-    fig, axes = plt.subplots(1, len(data_keys), figsize=(len(data_keys) * 5, 5))
+    if len(data_keys) != 6: fig, axes = plt.subplots(1, len(data_keys), figsize=(len(data_keys) * 5, 5))
+    else:
+        fig, axes = plt.subplots(3, 2, figsize=(10, 15))
+        axes = [item for sublist in axes for item in sublist]
     if test_nos == None:
         test_labels = [str(chr(i + 96)).upper() for i in range(1, n_tests + 1)]
     else:
@@ -303,7 +313,7 @@ def plot_barchart(base_data, tuds_data, data_keys, title, savefig, test_nos=None
     if len(data_keys) == 1:
         axes = [axes]
 
-    for data_key, ax in zip(data_keys, axes):
+    for ax_idx, (data_key, ax) in enumerate(zip(data_keys, axes)):
         x = np.arange(len(test_labels))
         width = 0.25
         multiplier = 0
@@ -318,20 +328,27 @@ def plot_barchart(base_data, tuds_data, data_keys, title, savefig, test_nos=None
                 r = results
             else:
                 r = [results[no - 1] for no in test_nos]
-            ax.bar(x + offset, r, width, color=c, label=package)
+            ax.bar(x + offset, r, width, color=c, label=package, zorder=5)
             multiplier += 1
 
-        ax.set_xlabel("Test")
         if len(data_keys) > 1:
             ax.set_ylabel(plt_labels[data_key]["y_label"])
-        ax.set_title(plt_labels[data_key]["title"])
+        if len(data_keys) == 1: ax.set_title(plt_labels[data_key]["title"])
+        else: ax.set_title(f"{str(chr(ax_idx + 97))}. {plt_labels[data_key]['title']}")
+        if len(data_keys) != 6 or ax_idx in [4, 5]:
+            
+            ax.set_xlabel("Test")
+        else:
+            ax.set_xticks([])
         ax.set_xticks(x + width / 2, test_labels)
+        ax.grid(True, 'both', color='grey', linestyle='dashed', linewidth=0.5, zorder=1)
 
         handles, labels = ax.get_legend_handles_labels()
 
     fig.suptitle(title, fontweight="bold")
     fig.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, 0.01), ncol=3)
-    fig.tight_layout(rect=[0, 0.07, 1, 0.99])
+    if len(data_keys) != 6: fig.tight_layout(rect=[0, 0.07, 1, 0.99])
+    else: fig.tight_layout(rect=[0, 0.02, 1, 0.99])
 
     if savefig == None:
         plt.show(block=True)
