@@ -331,15 +331,10 @@ def plot_barchart(base_data, tuds_data, data_keys, title, savefig=None, test_nos
             ax.bar(x + offset, r, width, color=c, label=package, zorder=5)
             multiplier += 1
 
-        if len(data_keys) > 1:
-            ax.set_ylabel(plt_labels[data_key]["y_label"])
-        if len(data_keys) == 1: ax.set_title(plt_labels[data_key]["title"])
-        else: ax.set_title(f"{str(chr(ax_idx + 97))}. {plt_labels[data_key]['title']}")
-        if len(data_keys) != 6 or ax_idx in [4, 5]:
-            
-            ax.set_xlabel("Test")
-        else:
-            ax.set_xticks([])
+        ax.set_ylabel(plt_labels[data_key]["y_label"])
+        if len(data_keys) > 1: ax.set_title(f"{str(chr(ax_idx + 97))}) {plt_labels[data_key]['title']}")
+        else: ax.set_title(plt_labels[data_key]['title'])
+        if len(data_keys) != 6 or ax_idx in [4, 5]: ax.set_xlabel("Test")
         ax.set_xticks(x + width / 2, test_labels)
         ax.grid(True, 'both', color='grey', linestyle='dashed', linewidth=0.5, zorder=1)
 
